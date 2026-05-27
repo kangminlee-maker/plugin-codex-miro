@@ -40,6 +40,13 @@ Codex CLI currently installs plugins from configured marketplace snapshots.
 The plugin itself does not contain or depend on marketplace metadata, but a
 minimal local marketplace wrapper is needed for global installation.
 
+For a public GitHub marketplace package, use:
+
+```bash
+codex plugin marketplace add kangminlee-maker/codex-miro-plugin
+codex plugin add miro@miro-codex
+```
+
 Recommended global layout:
 
 ```text
