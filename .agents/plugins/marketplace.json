@@ -1,0 +1,20 @@
+{
+  "name": "miro-codex",
+  "interface": {
+    "displayName": "Miro Codex"
+  },
+  "plugins": [
+    {
+      "name": "miro",
+      "source": {
+        "source": "local",
+        "path": "./plugins/miro"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
