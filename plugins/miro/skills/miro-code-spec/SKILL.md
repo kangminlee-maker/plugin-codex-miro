@@ -60,14 +60,12 @@ MCP as-is — MCP handles the URL.
 
 🚨 **THIS STEP IS MANDATORY — DO NOT SKIP**
 
-Create a work-plan item for EVERY item discovered so nothing is missed. In
-Codex, use the available planning/progress mechanism when present; otherwise
-keep a concise internal checklist and report progress in chat.
+Create a work-plan item for EVERY item discovered so nothing is missed. In Codex, use the available planning/progress mechanism when present; otherwise keep a concise internal checklist and report progress in chat.
 
-**Work-plan item structure:**
+**Task structure:**
 - **Subject:** "Extract [type]: [title]" (use title if available from the board-overview tool, otherwise use id)
 - **Description:** Include item type, id, URL, and target file path
-- **Active form:** "Extracting [type]: [title]" (use title if available, otherwise use id)
+- **activeForm:** "Extracting [type]: [title]" (use title if available, otherwise use id)
 
 **Example with title:**
 ```
@@ -86,25 +84,25 @@ activeForm: "Extracting diagram: 3458764612347"
 **⚠️ IMPORTANT: Work Item Count by Type**
 
 Create work items according to this exact breakdown:
-- Each document → **1 item**
-- Each diagram → **1 item**
-- Each prototype container → **1 item**
-- Each prototype screen → **3 items** (HTML + Images + URLs)
+- Each document → **1 task**
+- Each diagram → **1 task**
+- Each prototype container → **1 task**
+- Each prototype screen → **3 tasks** (HTML + Images + URLs)
   1. "Get and save HTML: [title]"
   2. "Extract images: [title]"
   3. "Update image URLs: [title]"
-- Each frame → **1 item**
-- Each table → **1 item**
-- Each other item → **1 item**
-- Final step → **1 item** "Finalize metadata index"
+- Each frame → **1 task**
+- Each table → **1 task**
+- Each other item → **1 task**
+- Final step → **1 task** "Finalize metadata index"
 
-**Critical:** Prototype screens are NOT 1 work item, they are 3 work items. If you create only 1 item per screen, images will be missed.
+**Critical:** Prototype screens are NOT 1 work item, they are 3 tasks. If you create only 1 task per screen, images will be missed.
 
 **Naming Convention:**
 - Use titles from the board-overview tool for readability
 - Use item IDs in file paths for uniqueness and filesystem safety
 
-**This work-plan step ensures:**
+**This task creation step ensures:**
 ✓ All items are tracked
 ✓ Nothing gets skipped
 ✓ Progress is visible
@@ -133,20 +131,19 @@ This file will be updated progressively as each item is extracted.
 
 **CRITICAL: You MUST write all content received from MCP tools to the file system immediately. Do not skip the file-writing step.**
 
-**Workflow for each item (with work-plan tracking and progressive index updates):**
+**Workflow for each item (with task tracking and progressive index updates):**
 
 **For most items (documents, diagrams, containers, frames, tables, other):**
-1. Update your work plan to mark the item's entry as `in_progress`
+1. Update your internal checklist to mark the item's entry as `in_progress`
 2. Call the appropriate MCP tool to get content
 3. **IMMEDIATELY** write the content to disk
 4. Read current `index.json`, add this item to the items array, then write the updated `index.json`
-5. Update your work plan to mark the item's entry as `completed`
+5. Update your internal checklist to mark the item's entry as `completed`
 
 **For prototype screens (MANDATORY isolated extraction workflow):**
-- Keep each screen isolated to avoid context bloat.
-- If Codex exposes a multi-agent tool in the current session, use it for each screen.
-- If no multi-agent tool is available, process one screen at a time, write the raw HTML to disk immediately, and avoid pasting large HTML into the chat response.
-- Each screen performs all 3 steps: Get HTML → Extract images → Update URLs.
+- Use an isolated worker for each screen to avoid context bloat
+- The isolated worker performs all 3 steps: Get HTML → Extract images → Update URLs
+- Large HTML content stays in isolated worker context, never enters main context
 
 **Document items:**
 - Call the appropriate Miro MCP item-retrieval tool with the item URL
@@ -214,7 +211,7 @@ Report back: number of images found, downloaded, and any failures.
 4. Move to next screen
 
 **⚠️ CRITICAL REQUIREMENTS FOR PROTOTYPE SCREENS:**
-- ✗ DO NOT paste raw screen HTML into the chat response
+- ✗ DO NOT paste raw screen HTML into the chat response (context bloat)
 - ✓ Prefer an isolated worker if multi-agent tools are available
 - ✓ CREATE 3 work items per prototype screen (for visibility)
 - ✓ Complete all 3 steps: HTML → Images → URLs
@@ -271,7 +268,7 @@ Update `index.json` with the calculated summary:
 - [ ] Verify file count matches number of items processed
 - [ ] If mismatch, identify and save any missing items
 - [ ] **Prototype screens: Verify all image URLs have been replaced with local paths**
-- [ ] **Check that all work-plan items have been marked as completed**
+- [ ] **Check that all tasks have been marked as completed**
 - [ ] Count images in `.miro/specs/images/` matches `index.json` `total_images`
 
 **Display to user:**
@@ -290,19 +287,19 @@ Update `index.json` with the calculated summary:
 
 🚨 **These are the most common reasons extraction fails or is incomplete:**
 
-1. **NOT CREATING WORK-PLAN ITEMS**
-   - ✗ Wrong: Extract all items without creating work-plan items
+1. **NOT CREATING TASKS**
+   - ✗ Wrong: Extract all items without creating tasks
    - ✓ Correct: Create an internal checklist item for every single item before extraction
    - Result: Items get skipped, no visibility into progress
 
-2. **TREATING PROTOTYPE SCREENS AS 1 WORK ITEM**
-   - ✗ Wrong: Create 1 work item for a prototype screen
-   - ✓ Correct: Create 3 work items (HTML, Images, URLs) and isolate extraction
+2. **TREATING PROTOTYPE SCREENS AS 1 TASK**
+   - ✗ Wrong: Create 1 task for a prototype screen
+   - ✓ Correct: Create 3 tasks (HTML, Images, URLs) and use a isolated worker
    - Result: Images are never extracted
 
-3. **PASTING LARGE PROTOTYPE HTML INTO CHAT**
-   - ✗ Wrong: Paste raw prototype screen HTML into the chat response or keep it only in context
-   - ✓ Correct: Save HTML to disk immediately; use an isolated worker if available
+3. **CALLING THE MCP CONTEXT TOOL FOR SCREENS FROM MAIN AGENT**
+   - ✗ Wrong: Call the Miro MCP context tool for prototype screens directly from the main agent (large HTML bloats context)
+   - ✓ Correct: Use an isolated worker for each screen — HTML stays in isolated worker context
    - Result: Main agent context overflows, extraction fails
 
 4. **NOT PARSING HTML FOR IMAGES**
@@ -350,8 +347,8 @@ Update `index.json` with the calculated summary:
 - Show what's being extracted and saved in real-time
 
 **Prototype Screens:**
-- ⚠️ **Isolate prototype screen extraction** to avoid context bloat
-- Each screen performs all 3 steps: Get HTML → Extract images → Update URLs
+- ⚠️ **Always use a isolated worker** for prototype screens to avoid context bloat
+- Worker performs all 3 tasks: Get HTML → Extract images → Update URLs
 - Use the Miro MCP image tool to get a download URL, then curl to save image to disk
 - If image download fails for a specific image, log warning but continue with others
 

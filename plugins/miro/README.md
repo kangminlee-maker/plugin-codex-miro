@@ -43,7 +43,7 @@ minimal local marketplace wrapper is needed for global installation.
 For a public GitHub marketplace package, use:
 
 ```bash
-codex plugin marketplace add kangminlee-maker/codex-miro-plugin
+codex plugin marketplace add kangminlee-maker/plugin-codex-miro
 codex plugin add miro@miro-codex
 ```
 

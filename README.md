@@ -7,7 +7,7 @@ Codex plugin bundle for Miro MCP, packaged as a tiny Codex marketplace repo.
 This repository lets Codex users install the Miro plugin with:
 
 ```bash
-codex plugin marketplace add kangminlee-maker/codex-miro-plugin
+codex plugin marketplace add kangminlee-maker/plugin-codex-miro
 codex plugin add miro@miro-codex
 ```
 
@@ -41,7 +41,7 @@ Codex-focused additions:
 Add this repository as a Codex marketplace:
 
 ```bash
-codex plugin marketplace add kangminlee-maker/codex-miro-plugin
+codex plugin marketplace add kangminlee-maker/plugin-codex-miro
 ```
 
 Install the plugin:
@@ -73,6 +73,27 @@ plugins/miro/
 jq empty .agents/plugins/marketplace.json plugins/miro/.codex-plugin/plugin.json plugins/miro/.mcp.json
 npx --yes markdownlint-cli2 README.md "plugins/miro/**/*.md"
 python3 ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py plugins/miro
+```
+
+## Update From Upstream
+
+This repo tracks the upstream Miro AI repository in
+[`upstream/miro-ai.lock.json`](upstream/miro-ai.lock.json).
+
+Run:
+
+```bash
+scripts/update_from_miro_ai.sh
+```
+
+The script checks the latest `miroapp/miro-ai` main commit. If the hash changed,
+it updates upstream-owned Codex plugin files and base skills while preserving
+this repository's marketplace wrapper and Codex-specific custom skills.
+
+Use `--force` to refresh from the currently locked commit:
+
+```bash
+scripts/update_from_miro_ai.sh --force
 ```
 
 ## Attribution
